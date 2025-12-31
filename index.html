@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Diabetes Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <img src="assets/images/logo.png" alt="Smart Diabetes Logo" class="loading-logo">
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <p class="loading-text">Initializing System...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">🩺</div>
+                <div class="logo-text">
+                    <div class="logo-title">Smart Diabetes</div>
+                    <div class="logo-subtitle">Management Portal</div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="logs">
+                <span class="nav-icon">📝</span>
+                <span class="nav-text">Logs</span>
+            </a>
+            <a href="#" class="nav-item" data-page="reports">
+                <span class="nav-icon">📈</span>
+                <span class="nav-text">Reports</span>
+            </a>
+            <a href="#" class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">👤</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">User</div>
+                    <div class="user-status" id="sidebarUserStatus">Type 2 Diabetes</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <header class="page-header">
+                <div class="header-left">
+                    <h1 class="greeting" id="greeting">Good Morning!</h1>
+                    <div class="status-badge success" id="headerStatus">
+                        <span class="status-dot"></span>
+                        <span id="statusMessage">Welcome to Smart Diabetes Management</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn-secondary" id="exportReportBtn">
+                        <span>📄</span> Export Report
+                    </button>
+                    <button class="btn-primary" id="logEntryBtn">
+                        <span>➕</span> Log Entry
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Cards Row -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">CURRENT GLUCOSE</span>
+                        <span class="metric-badge in-range" id="currentGlucoseBadge">In Range</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="currentGlucose">--</span>
+                        <span class="metric-unit">mg/dL</span>
+                    </div>
+                    <div class="metric-trend" id="currentGlucoseTrend">
+                        <span class="trend-text">No data yet</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">AVG GLUCOSE</span>
+                        <span class="metric-icon">🔄</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="avgGlucose">--</span>
+                        <span class="metric-unit">mg/dL</span>
+                    </div>
+                    <div class="metric-trend" id="avgGlucoseTrend">
+                        <span class="trend-text">Based on 0 readings</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">ESTIMATED A1C</span>
+                        <span class="metric-icon">🎯</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="estimatedA1C">--</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="metric-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill good" id="a1cProgress" style="width: 0%;"></div>
+                        </div>
+                        <span class="progress-label" id="a1cLabel">No data</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">TOTAL READINGS</span>
+                        <span class="metric-icon">📊</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="totalReadings">0</span>
+                        <span class="metric-unit">logged</span>
+                    </div>
+                    <div class="metric-info">
+                        <span class="info-text" id="readingsInfo">Start logging your glucose</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+                <div class="chart-card large">
+                    <div class="card-header">
+                        <h3>24-Hour Glucose Trend</h3>
+                        <span class="card-subtitle">Target Range: <span id="chartTargetRange">70-180</span> mg/dL</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="glucoseTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Time in Range</h3>
+                        <span class="card-subtitle">Last 7 days</span>
+                    </div>
+                    <div class="chart-container-donut">
+                        <canvas id="timeInRangeChart"></canvas>
+                        <div class="chart-center-text">
+                            <div class="center-value" id="tirCenterValue">--</div>
+                            <div class="center-label">In Target</div>
+                        </div>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color high"></span>
+                            <span class="legend-text">High (>180)</span>
+                            <span class="legend-value" id="tirHigh">--%</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color target"></span>
+                            <span class="legend-text">Target (70-180)</span>
+                            <span class="legend-value" id="tirTarget">--%</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color low"></span>
+                            <span class="legend-text">Low (<70)< /span>
+                                    <span class="legend-value" id="tirLow">--%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Section -->
+            <div class="insights-section" id="aiInsights">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">✨</span>
+                        <h3>AI Diabetes Advisor</h3>
+                    </div>
+                    <p class="insight-text" id="aiInsightText">
+                        Configure your Gemini API key in Settings to get personalized AI insights and recommendations.
+                    </p>
+                    <button class="btn-text" id="askAIBtn">Ask AI Advisor</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Page -->
+        <div id="logs-page" class="page">
+            <header class="page-header">
+                <h1>Data Logs</h1>
+                <p class="page-subtitle">View and manage all your health data entries</p>
+            </header>
+
+            <div class="logs-container">
+                <div class="logs-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="glucose">Glucose</button>
+                    <button class="filter-btn" data-filter="meal">Meals</button>
+                    <button class="filter-btn" data-filter="activity">Activity</button>
+                </div>
+
+                <div class="logs-list" id="logsList">
+                    <div class="empty-state">
+                        <span class="empty-icon">📝</span>
+                        <p>No entries yet. Start logging your glucose readings!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" class="page">
+            <header class="page-header">
+                <h1>Health Reports</h1>
+                <p class="page-subtitle">Upload glucose reports for AI analysis or view summaries</p>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" data-tab="upload">
+                    <span>📤</span> Upload Report
+                    <span class="badge-ai">AI</span>
+                </button>
+                <button class="tab" data-tab="summary">
+                    <span>📊</span> Summary
+                </button>
+            </div>
+
+            <!-- Upload Tab -->
+            <div id="upload-tab" class="tab-content active">
+                <div class="upload-section">
+                    <div class="upload-card">
+                        <div class="upload-icon-large">🤖</div>
+                        <h2>AI-Powered Report Analysis</h2>
+                        <p class="upload-description">
+                            Upload your lab reports, CGM screenshots, or glucose meter readings.
+                            Our AI will extract glucose values and generate personalized diet recommendations.
+                        </p>
+
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">📤</div>
+                            <h3>Drop your glucose report here</h3>
+                            <p>or click to browse</p>
+                            <p class="upload-formats">Supports: JPEG, PNG, PDF</p>
+                            <input type="file" id="reportUpload" accept="image/*,.pdf" hidden>
+                        </div>
+
+                        <div id="uploadPreview" class="upload-preview hidden">
+                            <img id="previewImage" src="" alt="Report preview">
+                            <button class="btn-remove" id="removeImage">✕</button>
+                        </div>
+
+                        <button class="btn-analyze" id="analyzeReportBtn" disabled>
+                            <span class="btn-icon">🔍</span>
+                            <span>Analyze Report with AI</span>
+                        </button>
+
+                        <div class="loading-state hidden" id="loadingState">
+                            <div class="spinner"></div>
+                            <p>Analyzing your report with AI...</p>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="analysis-results hidden" id="analysisResults">
+
+
+                        <div class="result-section">
+                            <h3>🍽️ Personalized Diet Plan</h3>
+                            <div class="diet-plan" id="dietPlan"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Tab -->
+            <div id="summary-tab" class="tab-content">
+                <div class="summary-grid" id="summaryGrid">
+                    <div class="summary-card">
+                        <h4>Average Glucose (7 days)</h4>
+                        <p class="summary-value" id="summaryAvgGlucose">-- mg/dL</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total Readings</h4>
+                        <p class="summary-value" id="summaryTotalReadings">--</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Time in Range</h4>
+                        <p class="summary-value" id="summaryTimeInRange">--%</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Estimated A1C</h4>
+                        <p class="summary-value" id="summaryA1C">--%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings-page" class="page">
+            <header class="page-header">
+                <h1>Settings</h1>
+                <p class="page-subtitle">Manage your profile and configure AI features</p>
+            </header>
+
+            <div class="settings-container">
+                <!-- API Configuration -->
+                <div class="settings-card">
+                    <h3>🔑 Gemini API Configuration</h3>
+                    <p class="settings-description">
+                        Enter your Google Gemini API key to enable AI-powered insights and report analysis.
+                        <a href="https://makersuite.google.com/app/apikey" target="_blank">Get your API key here</a>
+                    </p>
+                    <div class="form-group">
+                        <label for="apiKey">API Key</label>
+                        <input type="password" id="apiKey" placeholder="Enter your Gemini API key">
+                        <button class="btn-primary" id="saveApiKey">Save API Key</button>
+                    </div>
+                    <div class="api-status" id="apiStatus"></div>
+                </div>
+
+                <!-- Profile Settings -->
+                <div class="settings-card">
+                    <h3>👤 Profile Settings</h3>
+                    <div class="form-group">
+                        <label for="profileName">Name</label>
+                        <input type="text" id="profileName" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="diabetesType">Diabetes Type</label>
+                        <select id="diabetesType">
+                            <option value="Type 1">Type 1</option>
+                            <option value="Type 2">Type 2</option>
+                            <option value="Gestational">Gestational</option>
+                            <option value="Prediabetes">Prediabetes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetRange">Target Glucose Range (mg/dL)</label>
+                        <div class="range-inputs">
+                            <input type="number" id="targetMin" placeholder="Min" value="70">
+                            <span>to</span>
+                            <input type="number" id="targetMax" placeholder="Max" value="180">
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="saveProfile">Save Profile</button>
+                    <div class="save-status" id="saveStatus"></div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="settings-card">
+                    <h3>💾 Data Management</h3>
+                    <p class="settings-description">
+                        All your data is stored locally in your browser. Export or clear your data below.
+                    </p>
+                    <div class="button-group">
+                        <button class="btn-secondary" id="exportDataBtn">Export All Data</button>
+                        <button class="btn-danger" id="clearDataBtn">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Chatbot Modal -->
+    <div class="modal hidden" id="chatbotModal">
+        <div class="modal-overlay" id="chatbotOverlay"></div>
+        <div class="modal-content chatbot-modal">
+            <div class="modal-header">
+                <h3>🤖 AI Diabetes Advisor</h3>
+                <button class="btn-close" id="closeChatbot">✕</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="chat-message ai">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hello! I'm your diabetes AI advisor. I can help you with:</p>
+                        <ul>
+                            <li>Understanding your glucose readings</li>
+                            <li>Personalized meal suggestions</li>
+                            <li>Activity recommendations</li>
+                            <li>Questions about diabetes management</li>
+                        </ul>
+                        <p>What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Ask me anything about diabetes...">
+                <button class="btn-send" id="sendChat">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Entry Modal -->
+    <div class="modal hidden" id="logEntryModal">
+        <div class="modal-overlay" id="logOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Log Entry</h3>
+                <button class="btn-close" id="closeLogModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Entry Type</label>
+                    <div class="button-group">
+                        <button class="btn-option active" data-type="glucose">Glucose</button>
+                        <button class="btn-option" data-type="meal">Meal</button>
+                        <button class="btn-option" data-type="activity">Activity</button>
+                    </div>
+                </div>
+
+                <!-- Glucose Form -->
+                <div id="glucoseForm" class="entry-form">
+                    <div class="form-group">
+                        <label for="glucoseValue">Glucose Reading (mg/dL)</label>
+                        <input type="number" id="glucoseValue" placeholder="120" min="20" max="600">
+                    </div>
+                    <div class="form-group">
+                        <label for="readingTime">Time</label>
+                        <input type="datetime-local" id="readingTime">
+                    </div>
+                    <div class="form-group">
+                        <label for="readingContext">Context</label>
+                        <select id="readingContext">
+                            <option>Fasting</option>
+                            <option>Before Meal</option>
+                            <option>After Meal</option>
+                            <option>Bedtime</option>
+                            <option>Random</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes (optional)</label>
+                        <textarea id="notes"
+                            placeholder="Add any notes about how you feel, what you ate, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Meal Form -->
+                <div id="mealForm" class="entry-form hidden">
+                    <div class="form-group">
+                        <label for="mealName">Meal Name</label>
+                        <input type="text" id="mealName" placeholder="Breakfast, Lunch, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label for="carbsGrams">Carbs (grams)</label>
+                        <input type="number" id="carbsGrams" placeholder="45" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="mealTime">Time</label>
+                        <input type="datetime-local" id="mealTime">
+                    </div>
+                </div>
+
+                <!-- Activity Form -->
+                <div id="activityForm" class="entry-form hidden">
+                    <div class="form-group">
+                        <label for="activityType">Activity Type</label>
+                        <select id="activityType">
+                            <option>Walking</option>
+                            <option>Running</option>
+                            <option>Cycling</option>
+                            <option>Swimming</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="activityDuration">Duration (minutes)</label>
+                        <input type="number" id="activityDuration" placeholder="30" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="activityTime">Time</label>
+                        <input type="datetime-local" id="activityTime">
+                    </div>
+                </div>
+
+                <button class="btn-primary full-width" id="saveEntry">Save Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot FAB -->
+    <button class="chatbot-fab" id="chatbotFab">
+        <span class="fab-icon">💬</span>
+    </button>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/gemini-ai.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/glucose-tracker.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
